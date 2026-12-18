@@ -323,6 +323,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ssnote p{margin:0 0 10px;font-size:calc(16px * var(--gs,1));line-height:1.85}
 .sswater{font-family:"Gowun Batang",serif;font-weight:700;font-size:calc(18px * var(--gs,1));margin:0 0 4px;line-height:1.7}
 .ssguide{margin:0 0 10px;color:var(--soft);font-size:calc(14px * var(--gs,1));line-height:1.7}
+.ssjesus{margin:20px 0 0;padding:16px 18px;border-radius:16px;background:#FFF6E0;text-align:center}
+.ssjesus small{display:block;font-size:13px;font-weight:700;color:#9A6B00;margin-bottom:6px}
+.ssjesus p{margin:0;font-family:"Gowun Batang",serif;font-weight:700;font-size:calc(19px * var(--gs,1));line-height:1.6;word-break:keep-all;color:var(--ink)}
+.ssfam{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:var(--sky)}
+.ssfam small{display:block;font-size:13px;font-weight:700;color:#1F6F8B;margin-bottom:4px}
+.ssfam p{margin:0;font-size:calc(15px * var(--gs,1));line-height:1.75;word-break:keep-all}
 .ssmt{margin:0 0 4px;font-weight:700;font-size:calc(16px * var(--gs,1))}
 .ssdoc textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"Gowun Batang",serif;font-size:calc(16px * var(--gs,1));line-height:1.75;background:var(--paper);color:var(--ink);resize:vertical}
 .check.amen{margin-top:12px;font-family:"Gowun Batang",serif;font-size:19px;letter-spacing:.1em}
@@ -1061,9 +1067,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(!
 applyFS();
 
 /* ---------- 버전과 새로워진 점 ---------- */
-const APP_VERSION="2026.11.08";
+const APP_VERSION="2026.12.18";
 const FIXES=[{v:"2026.10.29-4",items:["절기 묵상을 처음 열면 묵상집 표지가 펼쳐져요."]},{v:"2026.10.29-3",items:["절기 묵상 바로가기에 절기 디자인을 넣었어요."]},{v:"2026.10.29-2",items:["절기 묵상 자료(기쁨의 50일)를 연결했어요."]},{v:"2026.10.29",items:["절기 묵상을 앱에서 함께할 수 있도록 준비했어요."]},{v:"2026.10.28-5",items:["‘새로워진 점’이 최신 버전부터 차례로 보이게 했어요."]},{v:"2026.10.28-3",items:["소개 페이지와 개인정보 처리방침을 다듬었어요."]},{v:"2026.10.28-2",items:["묵상 카드에서 낱말이 줄 끝에서 쪼개지지 않게 했어요.","컴퓨터에서는 묵상 카드가 바로 다운로드 폴더에 저장돼요."]}];
 const CHANGES=[
+  {v:"2026.12.18",items:[
+    "2027년 1월 1일부터 마가복음 묵상집 「다시, 길 위에서 만나다」를 앱에서 함께 걸어요. 서재의 ‘주현절’ 선반에 꽂아 두었어요.",
+    "묵상 글 아래에 ‘오늘 드러나신 예수님’이, 물주기 질문 아래에 가족과 나누는 ‘함께 물주기’ 질문이 나와요."
+  ]},
   {v:"2026.11.08",items:[
     "오늘 본문 아래 ‘성경 본문 읽기’를 누르면 대한성서공회 개역개정 성경이 그 장으로 바로 열려요.",
     "2026 사순절 「생명이 되어 흩어지다」와 2023 대림절 「우리에게 오신 생명」을 서재에서 펼쳐 읽을 수 있어요."
@@ -1235,7 +1245,7 @@ function openSeason(k,skipCover){
   document.getElementById("ssBody").innerHTML=`
     ${ssCov(r)?`<button class="ssbtn" id="ssCoverBtn" aria-label="${esc(r.season)} 표지 보기">${ssBanner(r,"head")}</button>`:ssBanner(r,"head")}
     <div class="dhead"><small>${fmt(d)} · ${esc(r.season)} ${+r.day}일째${r.part?` · ${esc(r.part)}`:""}</small><h1>${esc(r.title)}</h1></div>
-    ${r.intro?`<div class="ssintro">${paras(r.intro)}</div>`:""}
+    ${r.intro?`<div class="ssintro">${paras(r.intro)}${/^오늘 읽을 본문/.test(r.intro)?bibleLinkHTML(r.intro):""}</div>`:""}
     ${/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(r.youtube||"")?`<div class="ssyt">${ytLink("하임레시피로 함께 듣기",r.youtube)}</div>`:""}
     <article class="ssdoc">
       <div class="ghead"><span class="sstag">씨뿌리기</span>
@@ -1243,13 +1253,15 @@ function openSeason(k,skipCover){
       <blockquote class="ssverse${/\n/.test(r.seed||"")?" lines":""}">${esc(r.seed)}<cite>${esc(r.seed_ref)}</cite></blockquote>
       <span class="sstag">거름주기</span>
       <div class="ssnote">${paras(r.note)}</div>
-      ${(r.water||"").trim()||(r.question||"").trim()?`<span class="sstag">물주기</span>`:""}
+      ${(r.jesus||"").trim()?`<div class="ssjesus"><small>오늘 드러나신 예수님</small><p>${esc(r.jesus)}</p></div>`:""}
+      ${(r.water||"").trim()||(r.question||"").trim()||(r.family||"").trim()?`<span class="sstag">물주기</span>`:""}
       ${(r.water||"").trim()?`<p class="sswater">${esc(r.water)}</p>
       <p class="ssguide">${esc(r.water_guide)}</p>
       <textarea id="ssCopy" rows="3" placeholder="말씀을 천천히 옮겨 적어 보세요">${esc(st.copy||"")}</textarea>
       <div class="answer-tools"><span></span><span class="anbtns"><button type="button" id="ssCopyCard">말씀 카드 만들기</button></span></div>`:""}
       ${(r.question||"").trim()?`<p class="ssq${(r.water||"").trim()?" after":""}">${esc(r.question)}</p>
       <textarea id="${(r.water||"").trim()?"ssMedi":"ssCopy"}" rows="4" placeholder="${(r.water||"").trim()?"나의 묵상을 적어 보세요":"떠오르는 생각을 적어 보세요"}">${esc(((r.water||"").trim()?st.medi:st.copy)||"")}</textarea>`:""}
+      ${(r.family||"").trim()?`<div class="ssfam"><small>함께 물주기 · 가족과 나누어요</small><p>${esc(r.family)}</p></div>`:""}
       ${(r.prayer_line||"").trim()?`<span class="sstag">햇살 비추기</span>
       <p class="ssprline">${esc(r.prayer_line)}</p>
       <p class="ssguide">한 줄 기도에 내 마음을 더하고 싶다면 적어 보세요. 비워 두어도 괜찮아요.</p>
@@ -1297,7 +1309,8 @@ const LIBRARY=[
   {group:"부활절",year:2026,title:"흩어진 자리에서 꽃이 피다",sub:"기쁨의 50일",cover:"easter2026",season:"기쁨의 50일"},
   {group:"대림절과 성탄절",year:2023,title:"우리에게 오신 생명",cover:"advent2023",season:"우리에게 오신 생명"},
   {group:"대림절과 성탄절",year:2025,title:"두려움에서 설렘으로",cover:"advent2025",memo:"2025년 함께 걸었던 대림절 묵상의 시간을 2026년 더 다듬어 다시 걷습니다.",next:6,nextLabel:"2026 개정증보판 펼치기"},
-  {group:"대림절과 성탄절",year:2026,title:"두려움에서 설렘으로",sub:"개정증보판",cover:"advent2026",season:"두려움에서 설렘으로",start:"2026-11-29"}
+  {group:"대림절과 성탄절",year:2026,title:"두려움에서 설렘으로",sub:"개정증보판",cover:"advent2026",season:"두려움에서 설렘으로",start:"2026-11-29"},
+  {group:"주현절",year:2027,title:"다시, 길 위에서 만나다",sub:"마가복음 50일",season:"다시, 길 위에서 만나다",start:"2027-01-01"}
 ];
 const bookKeys=b=>b.season?Object.keys(SEASON).filter(k=>SEASON[k].season===b.season&&k.startsWith(b.year+"-")).sort():[];
 const md=k=>{const d=fromKey(k);return `${d.getMonth()+1}월 ${d.getDate()}일`};

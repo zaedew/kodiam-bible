@@ -1067,7 +1067,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(!
 applyFS();
 
 /* ---------- 버전과 새로워진 점 ---------- */
-const APP_VERSION="2026.12.18";
+const APP_VERSION="2026.12.18-2";
 const FIXES=[{v:"2026.10.29-4",items:["절기 묵상을 처음 열면 묵상집 표지가 펼쳐져요."]},{v:"2026.10.29-3",items:["절기 묵상 바로가기에 절기 디자인을 넣었어요."]},{v:"2026.10.29-2",items:["절기 묵상 자료(기쁨의 50일)를 연결했어요."]},{v:"2026.10.29",items:["절기 묵상을 앱에서 함께할 수 있도록 준비했어요."]},{v:"2026.10.28-5",items:["‘새로워진 점’이 최신 버전부터 차례로 보이게 했어요."]},{v:"2026.10.28-3",items:["소개 페이지와 개인정보 처리방침을 다듬었어요."]},{v:"2026.10.28-2",items:["묵상 카드에서 낱말이 줄 끝에서 쪼개지지 않게 했어요.","컴퓨터에서는 묵상 카드가 바로 다운로드 폴더에 저장돼요."]}];
 const CHANGES=[
   {v:"2026.12.18",items:[
@@ -1205,7 +1205,9 @@ function buildSeason(rows){
 }
 const ssKeys=name=>Object.keys(SEASON).filter(k=>SEASON[k].season===name).sort();
 /* 절기 메인 디자인: 절기 탭의 banner 칸에 app/season 폴더의 파일 이름을 적음 */
-const ssBnr=r=>(r&&/^[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(r.banner||""))?`season/${r.banner}`:"";
+/* 시트에 banner·cover가 비어 있으면 서재(LIBRARY)에 꽂힌 그림(cover 이름.jpg, 이름-cover.jpg)을 씀 */
+const ssLib=r=>r&&typeof LIBRARY!=="undefined"&&LIBRARY.find(b=>b.season===r.season&&b.cover&&String(r.date||"").startsWith(b.year+""));
+const ssBnr=r=>(r&&/^[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(r.banner||""))?`season/${r.banner}`:(ssLib(r)?.banner?`season/${ssLib(r).cover}.jpg`:"");
 function ssBanner(r,cls){const u=ssBnr(r);return u?`<span class="ssbanner ${cls||""}" style="background-image:url('${u}')" role="img" aria-label="${esc(r.season)} 디자인"></span>`:""}
 function ssLink(k){const r=SEASON[k];if(!r)return"";
   return `<button class="sslink ${ssBnr(r)?"hasbn":""}" data-season="${k}">${ssBanner(r)}<span class="sstxt"><b>${esc(r.season)} · ${+r.day}일째</b><span>${esc(r.title)} ›</span></span></button>`}
@@ -1221,7 +1223,7 @@ function renderSeasonCard(){
     <p class="cnt">${keys.length}일 중 ${done}일 기도를 마쳤어요</p>`;
 }
 const paras=t=>String(t||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join("");
-const ssCov=r=>(r&&/^[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(r.cover||""))?`season/${r.cover}`:"";
+const ssCov=r=>(r&&/^[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(r.cover||""))?`season/${r.cover}`:(ssLib(r)?.banner?`season/${ssLib(r).cover}-cover.jpg`:"");
 function showCover(r,go){
   const c=ssCov(r);if(!c){go&&go();return}
   const img=document.getElementById("coverImg");img.src=c;img.alt=`${r.season} 표지`;img.hidden=false;
@@ -1310,7 +1312,7 @@ const LIBRARY=[
   {group:"대림절과 성탄절",year:2023,title:"우리에게 오신 생명",cover:"advent2023",season:"우리에게 오신 생명"},
   {group:"대림절과 성탄절",year:2025,title:"두려움에서 설렘으로",cover:"advent2025",memo:"2025년 함께 걸었던 대림절 묵상의 시간을 2026년 더 다듬어 다시 걷습니다.",next:6,nextLabel:"2026 개정증보판 펼치기"},
   {group:"대림절과 성탄절",year:2026,title:"두려움에서 설렘으로",sub:"개정증보판",cover:"advent2026",season:"두려움에서 설렘으로",start:"2026-11-29"},
-  {group:"주현절",year:2027,title:"다시, 길 위에서 만나다",sub:"마가복음 50일",season:"다시, 길 위에서 만나다",start:"2027-01-01"}
+  {group:"주현절",year:2027,title:"다시, 길 위에서 만나다",sub:"마가복음 50일",cover:"mark2027",banner:true,season:"다시, 길 위에서 만나다",start:"2027-01-01"}
 ];
 const bookKeys=b=>b.season?Object.keys(SEASON).filter(k=>SEASON[k].season===b.season&&k.startsWith(b.year+"-")).sort():[];
 const md=k=>{const d=fromKey(k);return `${d.getMonth()+1}월 ${d.getDate()}일`};
